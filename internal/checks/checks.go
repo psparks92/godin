@@ -20,10 +20,10 @@ func Check(target config.HealthTarget) (CheckResult, error) {
 		fmt.Printf("Error pinging %s (%s): %v\n", target.Name, target.URL, err)
 		return CheckResult{}, err
 	}
-	// fmt.Printf("response: %v\n", response)
+	// fmt.Printf("response: %v\n", response.StatusCode)
 	success := response.StatusCode/100 == 2 || response.StatusCode/100 == 3
 	var message string
-	if success {
+	if !success {
 		message = response.Status
 	}
 	return CheckResult{
