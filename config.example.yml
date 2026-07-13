@@ -1,0 +1,7 @@
+targets:
+  - name: llama.cpp
+    url: http://localhost:5002
+    timeout: 30
+  - name: ooba
+    url: http://localhost:7860
+    timeout: 30
