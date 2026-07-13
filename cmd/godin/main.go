@@ -3,6 +3,7 @@ package main
 import (
 	"flag"
 	"fmt"
+	"time"
 
 	"github.com/psparks92/godin/internal/checks"
 	"github.com/psparks92/godin/internal/config"
@@ -20,19 +21,18 @@ func main() {
 	} else {
 		fmt.Printf("config parsed: %v targets\n", len(cfg.Targets))
 	}
+	fmt.Printf("NAME                STATUS   CODE   LATENCY   URL\n")
 	for _, target := range cfg.Targets {
-		// fmt.Printf("Testing %v at %v with timeout %v\n", target.Name, target.URL, target.Timeout)
 		result, err := checks.Check(target)
 		if err != nil {
 			fmt.Printf("Error checking %v: %v\n", target.Name, err)
 		} else {
 			if result.Success {
-				fmt.Printf("%v is up: status code %v\n", target.Name, result.StatusCode)
+				fmt.Printf("%-19s %-8v %-6v %-9s %s\n", target.Name, result.StatusCode, result.StatusCode, result.Latency.Round(time.Millisecond), target.URL)
 			} else {
 				fmt.Printf("Checked %v: Result %v status code, Failure message: %v\n", target.Name, result.StatusCode, result.FailureMessage)
 			}
 		}
-
 	}
 	//target := healthTarget{}
 }

@@ -5,3 +5,9 @@ targets:
   - name: ooba
     url: http://localhost:7860
     timeout: 30
+  - name: Home Assistant
+    url: http://homeassistant.local:8123
+    timeout: 30
+  - name: Jellyfin
+    url: http://192.168.1.114:8096
+    timeout: 30

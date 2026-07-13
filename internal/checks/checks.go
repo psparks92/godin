@@ -4,6 +4,7 @@ package checks
 import (
 	"fmt"
 	"net/http"
+	"time"
 
 	"github.com/psparks92/godin/internal/config"
 )
@@ -12,15 +13,30 @@ type CheckResult struct {
 	Success        bool
 	StatusCode     int
 	FailureMessage string
+	Latency        time.Duration
 }
 
 func Check(target config.HealthTarget) (CheckResult, error) {
-	response, err := http.Get(target.URL)
+	timeout, err := time.ParseDuration(fmt.Sprintf("%vs", target.Timeout))
+	if target.Timeout == 0 {
+		timeout = 60 * time.Second
+	}
 	if err != nil {
-		fmt.Printf("Error pinging %s (%s): %v\n", target.Name, target.URL, err)
 		return CheckResult{}, err
 	}
-	// fmt.Printf("response: %v\n", response.StatusCode)
+	tr := &http.Transport{
+		MaxIdleConns:       10,
+		IdleConnTimeout:    timeout,
+		DisableCompression: true,
+	}
+	client := &http.Client{Transport: tr}
+	before := time.Now()
+	response, err := client.Get(target.URL)
+	elapsed := time.Since(before)
+	if err != nil {
+		return CheckResult{}, err
+	}
+	defer response.Body.Close()
 	success := response.StatusCode/100 == 2 || response.StatusCode/100 == 3
 	var message string
 	if !success {
@@ -30,5 +46,6 @@ func Check(target config.HealthTarget) (CheckResult, error) {
 		StatusCode:     response.StatusCode,
 		Success:        success,
 		FailureMessage: message,
+		Latency:        elapsed,
 	}, nil
 }
