@@ -3,7 +3,7 @@ APP := godin
 .PHONY: run build test fmt vet lint check clean
 
 run:
-	go run ./cmd/$(APP) -config config.example.yaml
+	go run ./cmd/$(APP) -c config.yml
 
 build:
 	go build -o bin/$(APP) ./cmd/$(APP)

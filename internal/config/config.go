@@ -18,6 +18,7 @@ type HealthTarget struct {
 	Name    string `yaml:"name"`
 	URL     string `yaml:"url"`
 	Timeout int    `yaml:"timeout"`
+	APIKey  string `yaml:"apiKey"`
 }
 
 func ParseConfig(path string) (Config, error) {
